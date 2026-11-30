@@ -103,4 +103,131 @@
     <div class="section">
       <label class="title">7. 손가락 서명 (아래 흰색 네모 칸에 서명하세요)</label>
       <div class="sign-box">
-        <canvas id="signCanvas" width="460" height="160"></
+        <canvas id="signCanvas" width="460" height="160"></canvas>
+      </div>
+      <div class="sign-tools">
+        <span class="sign-hint">※ 마우스 또는 손가락으로 그리세요</span>
+        <button type="button" class="btn-clear" id="clearBtn">서명 지우기</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" id="submitBtn">다짐서 제출하기</button>
+  </div>
+
+  <div class="container" id="resultCard">
+    <h1>제출이 완료되었습니다!</h1>
+    <p class="sub">아래 다짐 카드는 친구에게 보여도 안심할 수 있도록<br>나의 약속과 서명만 표시됩니다.</p>
+    <div class="pledge-card">
+      <h2>나의 말 습관 실천 다짐 카드</h2>
+      <div class="pledge-info" id="cardStudent"></div>
+      <div class="pledge-list">
+        <div><strong>약속 1.</strong> <span id="cardPromise1"></span></div>
+        <div style="margin-top:8px;"><strong>약속 2.</strong> <span id="cardPromise2"></span></div>
+      </div>
+      <div class="sign-preview">
+        <img id="cardSignImg" alt="서명 이미지" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGQKtcME7SCUhd5JR--AbIyg0g6gUyzULvTDQAI5SIcODR5kkT8WGeXAu31g7i3O7keQ/exec";
+
+    const canvas = document.getElementById("signCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let signed = false;
+
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#000000";
+
+    function getXY(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    function begin(e) {
+      if (e.cancelable) e.preventDefault();
+      drawing = true;
+      signed = true;
+      const p = getXY(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 1, p.y + 1);
+      ctx.stroke();
+    }
+
+    function move(e) {
+      if (!drawing) return;
+      if (e.cancelable) e.preventDefault();
+      const p = getXY(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    function end() {
+      drawing = false;
+    }
+
+    canvas.addEventListener("mousedown", begin);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+
+    canvas.addEventListener("touchstart", begin, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    canvas.addEventListener("touchend", end);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      signed = false;
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const studentInfo = document.getElementById("studentInfo").value.trim();
+      const habits = Array.from(document.querySelectorAll('input[name="habit"]:checked')).map(el => el.value).join(", ");
+      const reflection = document.getElementById("reflection").value.trim();
+      const promise1 = document.getElementById("promise1").value.trim();
+      const promise2 = document.getElementById("promise2").value.trim();
+      const secret = document.getElementById("secret").value.trim();
+
+      if (!studentInfo) { alert("학번과 이름을 입력해 주세요."); return; }
+      if (!promise1 || !promise2) { alert("약속 1과 약속 2를 모두 입력해 주세요."); return; }
+      if (!signed) { alert("아래 서명란에 손가락으로 서명해 주세요."); return; }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "제출 중입니다...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ studentInfo, habits, reflection, promise1, promise2, secret })
+        });
+
+        document.getElementById("cardStudent").textContent = studentInfo;
+        document.getElementById("cardPromise1").textContent = promise1;
+        document.getElementById("cardPromise2").textContent = promise2;
+        document.getElementById("cardSignImg").src = canvas.toDataURL("image/png");
+
+        document.getElementById("formSection").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+        window.scrollTo(0, 0);
+      } catch (err) {
+        alert("전송 중 오류가 발생했습니다.");
+        btn.disabled = false;
+        btn.textContent = "다짐서 제출하기";
+      }
+    });
+  </script>
+</body>
+</html>
