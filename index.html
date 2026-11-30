@@ -1,807 +1,251 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>우리 반의 건강한 대화를 위한 나의 다짐</title>
-    <!-- Tailwind CSS 로드 -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 한국어 웹폰트 (Noto Sans KR & Gowun Dodum 포인트) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans KR"', 'sans-serif'],
-                        serif: ['"Gowun Dodum"', 'serif'],
-                    },
-                    colors: {
-                        mint: {
-                            50: '#f4f8f5',
-                            100: '#e3efe6',
-                            200: '#c7dfce',
-                            500: '#659b78',
-                            600: '#4e8060',
-                            700: '#3d664c',
-                        },
-                        cream: {
-                            50: '#fdfcf8',
-                            100: '#f8f5ec',
-                        },
-                        coral: {
-                            50: '#fff6f3',
-                            100: '#ffe8e0',
-                            500: '#e87a5d',
-                            600: '#d46245',
-                        },
-                        skysoft: {
-                            50: '#f0f7fa',
-                            100: '#e0eff5',
-                            500: '#3b8ea5',
-                            600: '#2d7285',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* 모바일 터치 스크롤 및 캔버스 터치 방지 최적화 */
-        body {
-            background-color: #f6f4ee;
-            -webkit-tap-highlight-color: transparent;
-        }
-        #signature-pad {
-            touch-action: none;
-            cursor: crosshair;
-        }
-        /* 커스텀 체크박스 스타일 */
-        .custom-checkbox:checked {
-            background-color: #4e8060;
-            border-color: #4e8060;
-        }
-        /* 부드러운 페이드인 애니메이션 */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.35s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 반 말 습관 성찰 및 다짐서</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+    body { margin: 0; padding: 16px; background: #f4f6fb; color: #1f2937; }
+    .container { max-width: 520px; margin: 0 auto; background: #ffffff; border-radius: 16px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    h1 { font-size: 1.35rem; margin: 0 0 6px; color: #111827; text-align: center; }
+    p.sub { font-size: 0.9rem; color: #6b7280; text-align: center; margin: 0 0 20px; line-height: 1.45; }
+    .section { margin-bottom: 18px; }
+    label.title { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: #1e3a8a; }
+    input[type="text"], textarea {
+      width: 100%; padding: 12px; border: 1.5px solid #d1d5db; border-radius: 10px;
+      font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: #2563eb; }
+    textarea { resize: vertical; min-height: 84px; }
+    .check-group { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1.5px solid #e5e7eb; border-radius: 10px; cursor: pointer; font-size: 0.92rem;
+    }
+    .check-item input { width: 18px; height: 18px; accent-color: #2563eb; }
+    .secret-box { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; padding: 14px; }
+    .secret-box label.title { color: #92400e; }
+    .sign-wrap {
+      border: 2px dashed #93c5fd; border-radius: 12px; background: #f8fafc;
+      position: relative; overflow: hidden;
+      touch-action: none; -ms-touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    canvas#signCanvas {
+      display: block; width: 100%; height: 160px; cursor: crosshair;
+      touch-action: none; -ms-touch-action: none;
+    }
+    .sign-guide {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      color: #9ca3af; font-size: 0.9rem; pointer-events: none;
+    }
+    .sign-tools { display: flex; justify-content: flex-end; margin-top: 6px; }
+    .btn-clear {
+      background: #e5e7eb; border: none; border-radius: 8px; padding: 6px 12px;
+      font-size: 0.85rem; color: #374151; cursor: pointer; font-weight: 600;
+    }
+    .btn-submit {
+      width: 100%; padding: 15px; background: #2563eb; color: #fff; border: none;
+      border-radius: 12px; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-submit:disabled { background: #93c5fd; cursor: not-allowed; }
+    #resultCard { display: none; text-align: center; }
+    .pledge-card {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #3b82f6; border-radius: 16px; padding: 22px 18px; margin-top: 12px;
+    }
+    .pledge-card h2 { margin: 0 0 12px; color: #1e40af; font-size: 1.25rem; }
+    .pledge-info { font-weight: 700; font-size: 1.05rem; margin-bottom: 14px; color: #111827; }
+    .pledge-list {
+      text-align: left; background: #ffffff; border-radius: 12px; padding: 14px;
+      margin-bottom: 16px; line-height: 1.6; font-size: 0.95rem;
+    }
+    .sign-preview { background: #ffffff; border-radius: 10px; padding: 8px; display: inline-block; border: 1px solid #bfdbfe; }
+    .sign-preview img { max-width: 220px; height: 90px; object-fit: contain; display: block; }
+    .privacy-note { font-size: 0.82rem; color: #6b7280; margin-top: 14px; }
+  </style>
 </head>
-<body class="font-sans text-slate-800 antialiased selection:bg-mint-200 selection:text-mint-700">
+<body>
+  <div class="container" id="formSection">
+    <h1>우리 반 말 습관 성찰 및 다짐서</h1>
+    <p class="sub">내가 무심코 한 말이 친구에게 상처가 되지 않았는지 돌아보고,<br>더 따뜻한 교실을 위한 나만의 약속을 적어봅시다.</p>
 
-    <!-- 상단 고정 알림 메시지 박스 (alert() 대체용) -->
-    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[440px] pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
-        <div id="toast-content" class="bg-slate-800 text-white px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium">
-            <span id="toast-icon" class="text-lg">💡</span>
-            <span id="toast-message" class="flex-1 leading-snug">알림 메시지</span>
-        </div>
+    <div class="section">
+      <label class="title">1. 학번과 이름</label>
+      <input type="text" id="studentInfo" placeholder="예: 1학년 2반 15번 김민준" />
     </div>
 
-    <!-- 전송 중 로딩 오버레이 -->
-    <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-[300px] rounded-3xl p-6 shadow-2xl text-center animate-fade-in">
-            <div class="w-12 h-12 border-4 border-mint-100 border-t-mint-600 rounded-full animate-spin mx-auto mb-4"></div>
-            <p class="font-bold text-base text-slate-800">선생님께 다짐서를<br>전송하는 중입니다...</p>
-            <p class="text-xs text-slate-400 mt-1.5">잠시만 기다려 주세요</p>
-        </div>
+    <div class="section">
+      <label class="title">2. 내가 고치고 싶은 말 습관 (해당하는 것 모두 선택)</label>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="habit" value="장난으로 별명 부르거나 놀리기"> 장난으로 별명 부르거나 놀리기</label>
+        <label class="check-item"><input type="checkbox" name="habit" value="욕설이나 거친 줄임말 습관적으로 쓰기"> 욕설이나 거친 줄임말 습관적으로 쓰기</label>
+        <label class="check-item"><input type="checkbox" name="habit" value="친구 말 끊거나 무시하는 투로 대답하기"> 친구 말 끊거나 무시하는 투로 대답하기</label>
+        <label class="check-item"><input type="checkbox" name="habit" value="단톡방·메신저에서 기분 상하게 하는 말 하기"> 단톡방·메신저에서 기분 상하게 하는 말 하기</label>
+        <label class="check-item"><input type="checkbox" name="habit" value="외모나 실수를 지적하며 웃음거리 만들기"> 외모나 실수를 지적하며 웃음거리 만들기</label>
+      </div>
     </div>
 
-    <!-- 교사 모드 비밀번호 모달 -->
-    <div id="teacher-modal" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
-        <div class="bg-white w-full max-w-[360px] rounded-3xl p-6 shadow-2xl animate-fade-in">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-full bg-skysoft-100 text-skysoft-600 flex items-center justify-center text-base">🔑</span>
-                    <h3 class="font-bold text-lg text-slate-800">선생님 관리 화면</h3>
-                </div>
-                <button type="button" onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-full">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <p class="text-sm text-slate-500 mb-4 leading-relaxed">
-                제출된 학생들의 다짐서와 비밀 이야기를 확인하려면 선생님 비밀번호를 입력해 주세요. <br>
-                <span class="text-xs text-mint-600 font-medium">(초기 테스트 비밀번호: 1234)</span>
-            </p>
-            <input type="password" id="teacher-pw-input" inputmode="numeric" maxlength="8" placeholder="비밀번호 입력 (1234)" 
-                   class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none text-center text-lg tracking-widest mb-4"
-                   onkeydown="if(event.key==='Enter') verifyTeacherPassword()">
-            <div class="flex gap-2">
-                <button type="button" onclick="closeTeacherModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-600 font-medium text-sm active:scale-98 transition">취소</button>
-                <button type="button" onclick="verifyTeacherPassword()" class="flex-1 py-3 rounded-xl bg-mint-600 text-white font-semibold text-sm shadow-md shadow-mint-600/20 active:scale-98 transition">확인</button>
-            </div>
-        </div>
+    <div class="section">
+      <label class="title">3. 나의 말 습관 돌아보기</label>
+      <textarea id="reflection" placeholder="최근 친구에게 상처를 주었거나 후회되었던 말, 또는 내가 느낀 점을 솔직하게 적어보세요."></textarea>
     </div>
 
-    <!-- 메인 모바일 앱 컨테이너 (최대 너비 480px) -->
-    <div class="min-h-screen max-w-[480px] mx-auto bg-gradient-to-b from-cream-50 via-mint-50/40 to-cream-100 pb-12 shadow-sm">
-        
-        <!-- 1. 상단 헤더 -->
-        <header class="pt-7 pb-6 px-5 bg-white rounded-b-[2rem] shadow-xs border-b border-stone-100 relative">
-            <div class="flex justify-between items-center mb-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mint-100/80 text-mint-700 text-xs font-semibold">
-                    <span>🌱</span> 마음 성장 프로젝트
-                </span>
-                <!-- 교사용 화면 진입 버튼 -->
-                <button type="button" onclick="openTeacherModal()" class="text-xs text-slate-400 hover:text-slate-600 flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-slate-100 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    <span>선생님 관리</span>
-                </button>
-            </div>
-            <h1 class="text-2xl font-bold text-slate-800 tracking-tight leading-snug mb-2">
-                우리 반의 건강한 대화를 위한<br>
-                <span class="text-mint-600">나의 다짐</span>
-            </h1>
-            <p class="text-sm text-slate-500 leading-relaxed">
-                오늘 나의 말 습관을 조용히 돌아보고, 서로 존중하는 우리 반을 함께 만들어가요.
-            </p>
-        </header>
-
-        <!-- ==========================================
-             화면 A: 학생 작성 폼 (기본 화면)
-             ========================================== -->
-        <main id="student-form-view" class="px-4 pt-5 space-y-5 animate-fade-in">
-            
-            <!-- 2. 학생 정보 입력 카드 -->
-            <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-100">
-                <div class="flex items-center justify-between mb-3.5">
-                    <div class="flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-mint-100 text-mint-700 text-xs font-bold flex items-center justify-center">👤</span>
-                        <h2 class="font-bold text-base text-slate-800">내 정보 입력</h2>
-                    </div>
-                    <span class="text-xs text-coral-600 font-medium">필수 입력</span>
-                </div>
-                
-                <div>
-                    <label for="studentInfo" class="block text-xs font-medium text-slate-500 mb-1.5 ml-1">학년 / 반 / 번호 / 이름 <span class="text-coral-600">*</span></label>
-                    <input type="text" id="studentInfo" placeholder="예: 5학년 3반 12번 김민준" 
-                           class="w-full h-12 px-4 rounded-2xl bg-cream-50 border border-stone-200 text-slate-800 font-medium text-base focus:bg-white focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none transition">
-                </div>
-            </section>
-
-            <!-- 3. 1단계 - 나의 말 습관 돌아보기 -->
-            <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-100">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-lg">1단계</span>
-                    <span class="text-xs text-slate-400">해당하는 항목 모두 선택</span>
-                </div>
-                <h2 class="font-bold text-base text-slate-800 mt-2 mb-3.5">최근 나의 말 습관 돌아보기</h2>
-                
-                <div class="space-y-2.5" id="habit-checklist">
-                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-mint-50/40 active:bg-mint-50 cursor-pointer transition select-none">
-                        <input type="checkbox" name="habit" value="장난이라는 핑계로 친구가 싫어하는 별명이나 단점을 말한 적이 있다." 
-                               class="custom-checkbox mt-0.5 w-5 h-5 rounded-md border-slate-300 text-mint-600 focus:ring-mint-500 shrink-0">
-                        <span class="text-sm text-slate-700 leading-snug">장난이라는 핑계로 친구가 싫어하는 별명이나 단점을 말한 적이 있다.</span>
-                    </label>
-
-                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-mint-50/40 active:bg-mint-50 cursor-pointer transition select-none">
-                        <input type="checkbox" name="habit" value="친구의 기분을 생각하지 않고 툭 내뱉은 말로 분위기를 어색하게 만든 적이 있다." 
-                               class="custom-checkbox mt-0.5 w-5 h-5 rounded-md border-slate-300 text-mint-600 focus:ring-mint-500 shrink-0">
-                        <span class="text-sm text-slate-700 leading-snug">친구의 기분을 생각하지 않고 툭 내뱉은 말로 분위기를 어색하게 만든 적이 있다.</span>
-                    </label>
-
-                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-mint-50/40 active:bg-mint-50 cursor-pointer transition select-none">
-                        <input type="checkbox" name="habit" value="다른 친구가 상처받는 말을 들을 때 동조하거나 웃어넘긴 적이 있다." 
-                               class="custom-checkbox mt-0.5 w-5 h-5 rounded-md border-slate-300 text-mint-600 focus:ring-mint-500 shrink-0">
-                        <span class="text-sm text-slate-700 leading-snug">다른 친구가 상처받는 말을 들을 때 동조하거나 웃어넘긴 적이 있다.</span>
-                    </label>
-
-                    <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-mint-200/80 bg-mint-50/30 hover:bg-mint-50/70 active:bg-mint-100/50 cursor-pointer transition select-none">
-                        <input type="checkbox" name="habit" value="항상 상대방을 배려하며 예의 바르게 말하려고 노력했다." 
-                               class="custom-checkbox mt-0.5 w-5 h-5 rounded-md border-slate-300 text-mint-600 focus:ring-mint-500 shrink-0">
-                        <span class="text-sm text-slate-700 font-medium leading-snug">항상 상대방을 배려하며 예의 바르게 말하려고 노력했다.</span>
-                    </label>
-                </div>
-            </section>
-
-            <!-- 4. 2단계 - 마음 쓰이는 말 돌아보기 -->
-            <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-100">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-lg">2단계</span>
-                    <span class="text-xs text-coral-600 font-medium">필수 작성</span>
-                </div>
-                <h2 class="font-bold text-base text-slate-800 mt-2 mb-2">마음 쓰이는 말 돌아보기</h2>
-                <p class="text-sm text-slate-600 leading-relaxed mb-3 bg-cream-50 p-3.5 rounded-2xl border border-stone-100">
-                    내가 무심코 한 말 중 <strong class="text-mint-700 font-semibold">'조금 지나쳤나?'</strong> 하고 마음에 걸리는 부분이 있다면 적어봅시다. <span class="text-slate-400 text-xs block mt-1">(없다면 '앞으로 더 조심해야겠다고 느낀 점'을 적어주세요.)</span>
-                </p>
-                <textarea id="reflectionText" rows="3" placeholder="여기에 조용히 마음을 적어보세요..." 
-                          class="w-full p-4 rounded-2xl bg-cream-50 border border-stone-200 text-slate-800 text-sm leading-relaxed focus:bg-white focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none transition resize-none"></textarea>
-            </section>
-
-            <!-- 5. 3단계 - 나의 약속 2가지 -->
-            <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-100">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-bold text-mint-700 bg-mint-50 px-2.5 py-1 rounded-lg">3단계</span>
-                    <span class="text-xs text-coral-600 font-medium">필수 작성</span>
-                </div>
-                <h2 class="font-bold text-base text-slate-800 mt-2 mb-3.5">앞으로 꼭 지킬 약속 2가지</h2>
-                
-                <div class="space-y-3">
-                    <div>
-                        <label for="promise1" class="block text-xs font-semibold text-mint-700 mb-1.5 ml-1">약속 1 <span class="text-coral-600">*</span></label>
-                        <input type="text" id="promise1" placeholder="예: 친구가 싫어하는 별명은 절대 부르지 않겠습니다." 
-                               class="w-full h-12 px-4 rounded-2xl bg-cream-50 border border-stone-200 text-slate-800 text-sm focus:bg-white focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none transition">
-                    </div>
-                    <div>
-                        <label for="promise2" class="block text-xs font-semibold text-mint-700 mb-1.5 ml-1">약속 2 <span class="text-coral-600">*</span></label>
-                        <input type="text" id="promise2" placeholder="예: 말하기 전에 상대방의 기분을 한 번 더 생각하겠습니다." 
-                               class="w-full h-12 px-4 rounded-2xl bg-cream-50 border border-stone-200 text-slate-800 text-sm focus:bg-white focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none transition">
-                    </div>
-                </div>
-            </section>
-
-            <!-- 6. 4단계 - 선생님만 보는 비밀 이야기 -->
-            <section class="bg-gradient-to-br from-skysoft-50 to-mint-50/50 rounded-3xl p-5 shadow-xs border border-skysoft-100">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="inline-flex items-center gap-1 text-xs font-bold text-skysoft-600 bg-white px-2.5 py-1 rounded-lg shadow-2xs">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                        선택 / 선생님만 보는 비밀 칸
-                    </span>
-                </div>
-                <h2 class="font-bold text-base text-slate-800 mt-2 mb-1.5">선생님만 보는 비밀 이야기</h2>
-                <p class="text-xs text-slate-600 leading-relaxed mb-3">
-                    최근 친구의 말 때문에 힘들었거나, 선생님께 도움을 요청하고 싶은 일이 있다면 편하게 적어주세요. <strong class="text-skysoft-600">(이 내용은 학생 화면의 다짐 카드에 표시되지 않습니다.)</strong>
-                </p>
-                <textarea id="secretMessage" rows="3" placeholder="친구들에게는 비밀로 지켜져요. 힘든 점이 있다면 선생님께 털어놓아도 괜찮아요." 
-                          class="w-full p-4 rounded-2xl bg-white/95 border border-skysoft-200/80 text-slate-800 text-sm leading-relaxed focus:bg-white focus:border-skysoft-500 focus:ring-2 focus:ring-skysoft-100 outline-none transition resize-none"></textarea>
-            </section>
-
-            <!-- 7. 서약 및 디지털 서명 -->
-            <section class="bg-white rounded-3xl p-5 shadow-xs border border-stone-100">
-                <div class="text-center mb-4">
-                    <p class="font-serif text-base text-slate-700 font-medium leading-relaxed bg-mint-50/70 py-3.5 px-4 rounded-2xl border border-mint-100">
-                        "위의 내용을 스스로 돌아보았으며,<br>앞으로 서로 존중하는 말을 사용할 것을 약속합니다."
-                    </p>
-                    <p id="today-date" class="text-xs text-slate-400 mt-2.5 font-medium"></p>
-                </div>
-
-                <div class="mb-2 flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
-                        <span>✍️ 나의 서명 (손가락으로 직접 써주세요)</span>
-                        <span class="text-coral-600">*</span>
-                    </label>
-                    <button type="button" onclick="clearSignature()" class="text-xs font-medium text-slate-500 hover:text-coral-600 bg-slate-100 hover:bg-coral-50 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        지우기
-                    </button>
-                </div>
-
-                <!-- 캔버스 서명 패드 컨테이너 -->
-                <div id="canvas-wrapper" class="relative w-full h-36 rounded-2xl bg-cream-50 border-2 border-dashed border-stone-300 overflow-hidden">
-                    <div id="signature-placeholder" class="absolute inset-0 flex items-center justify-center pointer-events-none text-slate-400 text-sm">
-                        이곳에 이름을 정성껏 서명해 주세요
-                    </div>
-                    <canvas id="signature-pad" class="w-full h-full block"></canvas>
-                </div>
-            </section>
-
-            <!-- 제출 버튼 -->
-            <div class="pt-2 pb-6">
-                <button type="button" id="submit-btn" onclick="submitPledge()" class="w-full py-4 rounded-2xl bg-mint-600 hover:bg-mint-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-mint-600/25 transition flex items-center justify-center gap-2">
-                    <span>다짐서 제출하기</span>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                </button>
-            </div>
-        </main>
-
-        <!-- ==========================================
-             화면 B: 제출 완료 및 나의 다짐 카드 요약
-             ========================================== -->
-        <section id="completion-view" class="hidden px-4 pt-6 space-y-5 animate-fade-in">
-            <div class="text-center py-2">
-                <div class="w-16 h-16 bg-mint-100 text-mint-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-3 shadow-sm">
-                    🌿
-                </div>
-                <h2 class="text-xl font-bold text-slate-800">선생님께 다짐서가 전달되었습니다!</h2>
-                <p id="sync-status-msg" class="text-sm text-mint-700 font-medium mt-1">구글 스프레드시트에 안전하게 저장되었어요.</p>
-            </div>
-
-            <!-- 나의 다짐 카드 (비밀 이야기, 체크리스트, 성찰 내용은 노출 방지를 위해 제외) -->
-            <div id="pledge-summary-card" class="bg-white rounded-3xl p-6 shadow-md border border-mint-100 relative overflow-hidden">
-                <!-- 상단 장식 바 -->
-                <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-mint-500 to-skysoft-500"></div>
-                
-                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-                    <div>
-                        <span class="text-xs font-bold text-mint-600 tracking-wider">HEALTHY CLASS PLEDGE</span>
-                        <h3 class="text-lg font-bold text-slate-800 mt-0.5">나의 건강한 대화 다짐 카드</h3>
-                    </div>
-                    <div class="text-right">
-                        <span id="card-student-info" class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl">
-                            5학년 3반 12번 홍길동
-                        </span>
-                    </div>
-                </div>
-
-                <!-- 약속 내용 -->
-                <div class="space-y-3 mb-5">
-                    <div class="bg-mint-50/70 p-3.5 rounded-2xl border border-mint-100/80">
-                        <span class="text-xs font-bold text-mint-700 block mb-1">첫 번째 약속</span>
-                        <p id="card-promise-1" class="text-sm font-medium text-slate-800 leading-snug"></p>
-                    </div>
-                    <div class="bg-skysoft-50/70 p-3.5 rounded-2xl border border-skysoft-100/80">
-                        <span class="text-xs font-bold text-skysoft-700 block mb-1">두 번째 약속</span>
-                        <p id="card-promise-2" class="text-sm font-medium text-slate-800 leading-snug"></p>
-                    </div>
-                </div>
-
-                <!-- 서명 및 날짜 -->
-                <div class="flex items-end justify-between pt-3 border-t border-slate-100">
-                    <div>
-                        <p id="card-date" class="text-xs text-slate-400"></p>
-                        <p class="text-xs text-slate-500 font-medium mt-0.5">서로 존중하는 우리 반을 약속합니다.</p>
-                    </div>
-                    <div class="text-center">
-                        <img id="card-signature-img" src="" alt="학생 서명" class="h-12 object-contain border-b border-slate-300 px-2">
-                        <span class="text-[10px] text-slate-400 block mt-0.5">본인 서명</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 캡처 안내 메시지 -->
-            <div class="bg-amber-50/80 border border-amber-200/70 rounded-2xl p-3.5 flex items-center gap-3 text-xs text-amber-800">
-                <span class="text-lg">📸</span>
-                <p class="leading-relaxed">
-                    <strong>팁:</strong> 위 다짐 카드를 스마트폰 화면 캡처로 저장해 두면 내가 세운 약속을 오래 기억할 수 있어요!
-                </p>
-            </div>
-
-            <!-- 하단 액션 버튼 -->
-            <div class="space-y-2.5 pt-1">
-                <button type="button" onclick="resetFormForNextStudent()" class="w-full py-3.5 rounded-2xl bg-white border border-stone-200 hover:bg-cream-50 text-slate-700 font-semibold text-sm transition">
-                    다시 작성하기
-                </button>
-            </div>
-        </section>
-
-        <!-- ==========================================
-             화면 C: 교사용 관리 화면 (모아보기 & CSV 다운로드)
-             ========================================== -->
-        <section id="teacher-dashboard-view" class="hidden px-4 pt-5 space-y-4 animate-fade-in">
-            <div class="bg-white rounded-3xl p-5 shadow-xs border border-stone-200">
-                <div class="flex items-center justify-between mb-3">
-                    <div>
-                        <span class="text-xs font-bold text-skysoft-600 bg-skysoft-50 px-2.5 py-1 rounded-lg">교사용 관리 모드</span>
-                        <h2 class="text-lg font-bold text-slate-800 mt-1.5">제출된 다짐서 모아보기</h2>
-                    </div>
-                    <button type="button" onclick="exitTeacherMode()" class="text-xs font-semibold text-slate-500 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition">
-                        학생 화면으로
-                    </button>
-                </div>
-
-                <!-- 구글 스프레드시트 실시간 연동 안내 박스 -->
-                <div class="bg-mint-50 border border-mint-200 rounded-2xl p-3.5 mb-4 text-xs text-mint-800 space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold flex items-center gap-1">✅ 구글 스프레드시트 실시간 연동 중</span>
-                        <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener noreferrer" class="underline font-bold text-mint-700 hover:text-mint-900">구글 시트 열기 ↗</a>
-                    </div>
-                    <p class="text-mint-700 leading-relaxed">
-                        학생들이 각자 스마트폰에서 제출한 모든 응답은 선생님 계정의 <strong>구글 스프레드시트</strong> 한곳에 자동으로 차곡차곡 저장됩니다. 아래 목록은 현재 이 기기에 임시 백업된 내역입니다.
-                    </p>
-                </div>
-
-                <!-- 요약 통계 -->
-                <div class="grid grid-cols-2 gap-2.5 mb-4">
-                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                        <span class="text-xs text-slate-500 block">총 제출 인원</span>
-                        <span id="stat-total-count" class="text-xl font-bold text-slate-800">0명</span>
-                    </div>
-                    <div class="bg-skysoft-50/70 p-3.5 rounded-2xl border border-skysoft-100">
-                        <span class="text-xs text-skysoft-700 block">비밀 이야기 작성</span>
-                        <span id="stat-secret-count" class="text-xl font-bold text-skysoft-600">0건</span>
-                    </div>
-                </div>
-
-                <!-- CSV 다운로드 및 전체 삭제 버튼 -->
-                <div class="flex gap-2">
-                    <button type="button" onclick="downloadCSV()" class="flex-1 py-3 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-semibold text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        엑셀(CSV) 다운로드
-                    </button>
-                    <button type="button" onclick="toggleClearConfirm()" id="btn-clear-trigger" class="px-3.5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition">
-                        전체 초기화
-                    </button>
-                </div>
-
-                <!-- 삭제 2차 확인 영역 (confirm() 대체) -->
-                <div id="clear-confirm-box" class="hidden mt-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs">
-                    <p class="text-rose-800 font-medium mb-2.5">저장된 모든 제출 내역이 영구 삭제됩니다. 정말 초기화할까요?</p>
-                    <div class="flex gap-2 justify-end">
-                        <button type="button" onclick="toggleClearConfirm()" class="px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 font-medium">취소</button>
-                        <button type="button" onclick="clearAllSubmissions()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">네, 삭제합니다</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 제출 목록 리스트 -->
-            <div id="submissions-list" class="space-y-3 pb-8">
-                <!-- 자바스크립트로 동적 렌더링 -->
-            </div>
-        </section>
-
+    <div class="section">
+      <label class="title">4. 앞으로 지킬 나의 약속 1</label>
+      <input type="text" id="promise1" placeholder="예: 장난이라도 친구가 싫어하는 별명은 부르지 않겠습니다." />
     </div>
 
-    <script>
-        // ==========================================
-        // 1. 전역 상태 및 구글 Apps Script URL 설정
-        // ==========================================
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGQKtcME7SCUhd5JR--AbIyg0g6gUyzULvTDQAI5SIcODR5kkT8WGeXAu31g7i3O7keQ/exec';
-        const STORAGE_KEY = 'class_pledge_submissions_v2';
-        const TEACHER_PIN = '1234';
-        
-        let canvas, ctx;
-        let isDrawing = false;
-        let hasSigned = false;
-        let toastTimer = null;
+    <div class="section">
+      <label class="title">5. 앞으로 지킬 나의 약속 2</label>
+      <input type="text" id="promise2" placeholder="예: 화가 날 때도 욕설 대신 내 기분을 차분히 말하겠습니다." />
+    </div>
 
-        // 페이지 로드 시 날짜 설정 및 서명 캔버스 초기화
-        window.addEventListener('DOMContentLoaded', () => {
-            setFormattedDate();
-            initSignatureCanvas();
+    <div class="section secret-box">
+      <label class="title">6. 선생님께만 전하는 비밀 이야기 (선택)</label>
+      <textarea id="secret" placeholder="친구 관계로 힘들거나 선생님께 도움을 요청하고 싶은 내용이 있다면 적어주세요. (선생님만 볼 수 있습니다)"></textarea>
+    </div>
+
+    <div class="section">
+      <label class="title">7. 손가락 서명</label>
+      <div class="sign-wrap" id="signWrap">
+        <span class="sign-guide" id="signGuide">여기에 손가락으로 서명해 주세요</span>
+        <canvas id="signCanvas"></canvas>
+      </div>
+      <div class="sign-tools">
+        <button type="button" class="btn-clear" id="clearBtn">서명 지우기</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" id="submitBtn">다짐서 제출하기</button>
+  </div>
+
+  <div class="container" id="resultCard">
+    <h1>제출이 완료되었습니다!</h1>
+    <p class="sub">아래 다짐 카드는 친구에게 보여도 안심할 수 있도록<br>나의 약속과 서명만 표시됩니다.</p>
+    <div class="pledge-card">
+      <h2>나의 말 습관 실천 다짐 카드</h2>
+      <div class="pledge-info" id="cardStudent"></div>
+      <div class="pledge-list">
+        <div><strong>약속 1.</strong> <span id="cardPromise1"></span></div>
+        <div style="margin-top:8px;"><strong>약속 2.</strong> <span id="cardPromise2"></span></div>
+      </div>
+      <div class="sign-preview">
+        <img id="cardSignImg" alt="서명 이미지" />
+      </div>
+    </div>
+    <p class="privacy-note">※ 성찰 내용과 선생님께 남긴 이야기는 선생님께만 안전하게 전달되었습니다.</p>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGQKtcME7SCUhd5JR--AbIyg0g6gUyzULvTDQAI5SIcODR5kkT8WGeXAu31g7i3O7keQ/exec";
+
+    const canvas = document.getElementById("signCanvas");
+    const ctx = canvas.getContext("2d");
+    const signGuide = document.getElementById("signGuide");
+    let isDrawing = false;
+    let hasSigned = false;
+
+    function initCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#111827";
+    }
+
+    window.addEventListener("load", initCanvas);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      if (e.cancelable) e.preventDefault();
+      isDrawing = true;
+      hasSigned = true;
+      signGuide.style.display = "none";
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw(e) {
+      if (!isDrawing) return;
+      if (e && e.cancelable) e.preventDefault();
+      isDrawing = false;
+      ctx.closePath();
+    }
+
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    canvas.addEventListener("touchend", endDraw, { passive: false });
+    canvas.addEventListener("touchcancel", endDraw, { passive: false });
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      hasSigned = false;
+      signGuide.style.display = "block";
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      const studentInfo = document.getElementById("studentInfo").value.trim();
+      const habits = Array.from(document.querySelectorAll('input[name="habit"]:checked')).map(el => el.value).join(", ");
+      const reflection = document.getElementById("reflection").value.trim();
+      const promise1 = document.getElementById("promise1").value.trim();
+      const promise2 = document.getElementById("promise2").value.trim();
+      const secret = document.getElementById("secret").value.trim();
+
+      if (!studentInfo) { alert("학번과 이름을 입력해 주세요."); return; }
+      if (!promise1 || !promise2) { alert("약속 1과 약속 2를 모두 입력해 주세요."); return; }
+      if (!hasSigned) { alert("아래 서명란에 손가락으로 서명해 주세요."); return; }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "제출 중입니다... 잠시만 기다려 주세요";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ studentInfo, habits, reflection, promise1, promise2, secret })
         });
 
-        // 오늘 날짜 한국어 포맷 표시
-        function setFormattedDate() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = now.getMonth() + 1;
-            const day = now.getDate();
-            const formatted = `${year}년 ${month}월 ${day}일`;
-            document.getElementById('today-date').textContent = formatted;
-            return formatted;
-        }
+        document.getElementById("cardStudent").textContent = studentInfo;
+        document.getElementById("cardPromise1").textContent = promise1;
+        document.getElementById("cardPromise2").textContent = promise2;
+        document.getElementById("cardSignImg").src = canvas.toDataURL("image/png");
 
-        // 커스텀 토스트 알림 표시 (alert() 대체)
-        function showToast(message, icon = '💡') {
-            const toastBox = document.getElementById('toast-box');
-            document.getElementById('toast-message').textContent = message;
-            document.getElementById('toast-icon').textContent = icon;
-            
-            toastBox.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-            toastBox.classList.add('opacity-100', 'translate-y-0');
-
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toastBox.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-                toastBox.classList.remove('opacity-100', 'translate-y-0');
-            }, 3000);
-        }
-
-        // ==========================================
-        // 3. 폼 유효성 검사 및 구글 시트 전송 처리
-        // ==========================================
-        async function submitPledge() {
-            const studentInfo = document.getElementById('studentInfo').value.trim();
-            const reflection = document.getElementById('reflectionText').value.trim();
-            const promise1 = document.getElementById('promise1').value.trim();
-            const promise2 = document.getElementById('promise2').value.trim();
-            const secretMessage = document.getElementById('secretMessage').value.trim();
-
-            // 체크된 말 습관 항목 수집 (쉼표로 연결)
-            const checkedHabits = Array.from(document.querySelectorAll('input[name="habit"]:checked'))
-                                       .map(cb => cb.value);
-            const habitsString = checkedHabits.length > 0 ? checkedHabits.join(', ') : '체크한 항목 없음';
-
-            // 필수 항목 유효성 검사
-            if (!studentInfo) {
-                showToast('학년 / 반 / 번호 / 이름을 입력해 주세요!', '✏️');
-                document.getElementById('studentInfo').focus();
-                return;
-            }
-            if (!reflection) {
-                showToast('2단계 마음 쓰이는 말 돌아보기를 작성해 주세요!', '💭');
-                document.getElementById('reflectionText').focus();
-                return;
-            }
-            if (!promise1) {
-                showToast('첫 번째 약속을 작성해 주세요!', '🌱');
-                document.getElementById('promise1').focus();
-                return;
-            }
-            if (!promise2) {
-                showToast('두 번째 약속을 작성해 주세요!', '🌱');
-                document.getElementById('promise2').focus();
-                return;
-            }
-            if (!hasSigned) {
-                showToast('하단 서명란에 손가락으로 직접 서명해 주세요!', '✍️');
-                document.getElementById('canvas-wrapper').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                return;
-            }
-
-            // 로딩 오버레이 표시 및 중복 클릭 방지
-            const loadingOverlay = document.getElementById('loading-overlay');
-            const submitBtn = document.getElementById('submit-btn');
-            loadingOverlay.classList.remove('hidden');
-            loadingOverlay.classList.add('flex');
-            submitBtn.disabled = true;
-
-            // 구글 Apps Script 전송용 페이로드
-            const payload = {
-                studentInfo: studentInfo,
-                habits: habitsString,
-                reflection: reflection,
-                promise1: promise1,
-                promise2: promise2,
-                secret: secretMessage
-            };
-
-            let syncSuccess = true;
-            try {
-                // 구글 Apps Script 웹 앱으로 POST 전송 (CORS 프리플라이트 방지를 위해 no-cors 및 text/plain 사용)
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify(payload)
-                });
-            } catch (error) {
-                console.error('구글 시트 전송 오류:', error);
-                syncSuccess = false;
-            } finally {
-                loadingOverlay.classList.add('hidden');
-                loadingOverlay.classList.remove('flex');
-                submitBtn.disabled = false;
-            }
-
-            // 로컬 백업 데이터 객체 생성 및 저장
-            const dateStr = setFormattedDate();
-            const signatureDataUrl = canvas.toDataURL('image/png');
-            const submission = {
-                id: Date.now(),
-                timestamp: new Date().toLocaleString('ko-KR'),
-                dateStr,
-                studentInfo,
-                habits: checkedHabits,
-                reflection,
-                promise1,
-                promise2,
-                secretMessage,
-                signature: signatureDataUrl,
-                synced: syncSuccess
-            };
-            saveSubmission(submission);
-
-            // 완료 화면(나의 다짐 카드) 데이터 채우기 (비밀 이야기, 습관 체크, 성찰 내용 제외)
-            document.getElementById('card-student-info').textContent = studentInfo;
-            document.getElementById('card-promise-1').textContent = promise1;
-            document.getElementById('card-promise-2').textContent = promise2;
-            document.getElementById('card-date').textContent = dateStr;
-            document.getElementById('card-signature-img').src = signatureDataUrl;
-
-            const statusMsg = document.getElementById('sync-status-msg');
-            if (syncSuccess) {
-                statusMsg.textContent = '선생님의 구글 스프레드시트에 안전하게 저장되었어요.';
-                statusMsg.className = 'text-sm text-mint-700 font-medium mt-1';
-            } else {
-                statusMsg.textContent = '오프라인 상태로 기기에 임시 저장되었어요. 인터넷 연결을 확인해 주세요.';
-                statusMsg.className = 'text-sm text-coral-600 font-medium mt-1';
-            }
-
-            // 화면 전환
-            document.getElementById('student-form-view').classList.add('hidden');
-            document.getElementById('completion-view').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(syncSuccess ? '다짐서가 선생님께 성공적으로 전달되었습니다!' : '네트워크 연결이 불안정해 기기에 임시 저장되었습니다.', syncSuccess ? '🎉' : '⚠️');
-        }
-
-        function saveSubmission(data) {
-            try {
-                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-                existing.unshift(data);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
-            } catch (e) {
-                console.error('로컬 저장 오류:', e);
-            }
-        }
-
-        // 다음 학생 작성을 위한 폼 초기화
-        function resetFormForNextStudent() {
-            document.getElementById('studentInfo').value = '';
-            document.getElementById('reflectionText').value = '';
-            document.getElementById('promise1').value = '';
-            document.getElementById('promise2').value = '';
-            document.getElementById('secretMessage').value = '';
-            
-            document.querySelectorAll('input[name="habit"]').forEach(cb => cb.checked = false);
-            clearSignature();
-
-            document.getElementById('completion-view').classList.add('hidden');
-            document.getElementById('student-form-view').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            setTimeout(resizeCanvas, 50);
-        }
-
-        // ==========================================
-        // 4. 교사용 관리 화면 (모아보기 & CSV 내보내기)
-        // ==========================================
-        function openTeacherModal() {
-            const modal = document.getElementById('teacher-modal');
-            const input = document.getElementById('teacher-pw-input');
-            input.value = '';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => input.focus(), 100);
-        }
-
-        function closeTeacherModal() {
-            const modal = document.getElementById('teacher-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function verifyTeacherPassword() {
-            const pw = document.getElementById('teacher-pw-input').value;
-            if (pw === TEACHER_PIN) {
-                closeTeacherModal();
-                enterTeacherMode();
-            } else {
-                showToast('비밀번호가 일치하지 않습니다. (초기값: 1234)', '🔒');
-                document.getElementById('teacher-pw-input').value = '';
-                document.getElementById('teacher-pw-input').focus();
-            }
-        }
-
-        function enterTeacherMode() {
-            document.getElementById('student-form-view').classList.add('hidden');
-            document.getElementById('completion-view').classList.add('hidden');
-            document.getElementById('teacher-dashboard-view').classList.remove('hidden');
-            document.getElementById('clear-confirm-box').classList.add('hidden');
-            renderTeacherDashboard();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function exitTeacherMode() {
-            document.getElementById('teacher-dashboard-view').classList.add('hidden');
-            document.getElementById('student-form-view').classList.remove('hidden');
-            setTimeout(resizeCanvas, 50);
-        }
-
-        function renderTeacherDashboard() {
-            const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            const container = document.getElementById('submissions-list');
-            
-            document.getElementById('stat-total-count').textContent = `${list.length}명`;
-            const secretCount = list.filter(item => item.secretMessage && item.secretMessage.trim().length > 0).length;
-            document.getElementById('stat-secret-count').textContent = `${secretCount}건`;
-
-            if (list.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-3xl p-8 text-center border border-stone-100">
-                        <span class="text-3xl block mb-2">📊</span>
-                        <p class="text-sm font-medium text-slate-600">이 기기에서 작성된 내역이 없습니다.</p>
-                        <p class="text-xs text-slate-400 mt-1">학생들이 각자 스마트폰으로 제출한 내용은 상단의 <strong>구글 시트 열기</strong>에서 한눈에 확인하실 수 있습니다.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = list.map((item) => {
-                const hasSecret = item.secretMessage && item.secretMessage.trim().length > 0;
-                const habitsHtml = item.habits && item.habits.length > 0
-                    ? item.habits.map(h => `<li class="text-xs text-slate-600 flex items-start gap-1.5"><span class="text-mint-600">•</span><span>${escapeHtml(h)}</span></li>`).join('')
-                    : `<li class="text-xs text-slate-400">체크한 항목 없음</li>`;
-
-                return `
-                    <div class="bg-white rounded-3xl p-5 shadow-xs border ${hasSecret ? 'border-skysoft-300 ring-1 ring-skysoft-100' : 'border-stone-100'}">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-bold text-base text-slate-800">
-                                    ${escapeHtml(item.studentInfo)}
-                                </span>
-                                ${hasSecret ? '<span class="px-2 py-0.5 rounded-full bg-skysoft-100 text-skysoft-700 text-[11px] font-bold">💌 비밀글 있음</span>' : ''}
-                            </div>
-                            <span class="text-[11px] text-slate-400">${escapeHtml(item.timestamp)}</span>
-                        </div>
-
-                        <!-- 비밀 이야기가 있을 경우 최상단 강조 표시 -->
-                        ${hasSecret ? `
-                            <div class="mb-3.5 p-3.5 rounded-2xl bg-skysoft-50 border border-skysoft-200">
-                                <span class="text-xs font-bold text-skysoft-700 flex items-center gap-1 mb-1">
-                                    🔒 선생님께만 전하는 비밀 이야기
-                                </span>
-                                <p class="text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(item.secretMessage)}</p>
-                            </div>
-                        ` : ''}
-
-                        <div class="space-y-2.5 text-xs">
-                            <div>
-                                <span class="font-bold text-slate-500 block mb-1">1. 돌아본 말 습관</span>
-                                <ul class="space-y-1 bg-cream-50 p-2.5 rounded-xl">${habitsHtml}</ul>
-                            </div>
-
-                            ${item.reflection ? `
-                                <div>
-                                    <span class="font-bold text-slate-500 block mb-1">2. 마음에 걸렸던 말 / 느낀 점</span>
-                                    <p class="text-slate-700 bg-cream-50 p-2.5 rounded-xl leading-relaxed">${escapeHtml(item.reflection)}</p>
-                                </div>
-                            ` : ''}
-
-                            <div class="bg-mint-50/60 p-3 rounded-xl border border-mint-100 space-y-1">
-                                <span class="font-bold text-mint-700 block">3. 나의 약속 2가지</span>
-                                <p class="text-slate-800">① ${escapeHtml(item.promise1)}</p>
-                                <p class="text-slate-800">② ${escapeHtml(item.promise2)}</p>
-                            </div>
-                        </div>
-
-                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-[11px] text-slate-400">서명 확인 완료</span>
-                            <img src="${item.signature}" alt="서명" class="h-8 object-contain">
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function toggleClearConfirm() {
-            const box = document.getElementById('clear-confirm-box');
-            box.classList.toggle('hidden');
-        }
-
-        function clearAllSubmissions() {
-            localStorage.removeItem(STORAGE_KEY);
-            toggleClearConfirm();
-            renderTeacherDashboard();
-            showToast('모든 제출 내역이 초기화되었습니다.', '🗑️');
-        }
-
-        // 엑셀(CSV) 다운로드 (UTF-8 BOM 추가로 한글 깨짐 완벽 방지)
-        function downloadCSV() {
-            const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-            if (list.length === 0) {
-                showToast('이 기기에 저장된 내역이 없습니다. 구글 시트를 확인해 주세요!', '📭');
-                return;
-            }
-
-            const headers = ['제출시간', '학번_이름', '말습관체크', '돌아보기', '약속1', '약속2', '비밀이야기'];
-            const rows = list.map(item => [
-                item.timestamp,
-                item.studentInfo,
-                (item.habits || []).join(', '),
-                item.reflection || '',
-                item.promise1,
-                item.promise2,
-                item.secretMessage || ''
-            ]);
-
-            const csvContent = '\uFEFF' + [
-                headers.join(','),
-                ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-            ].join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
-            
-            link.href = url;
-            link.setAttribute('download', `우리반_언어습관_다짐서_${today}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            
-            showToast('엑셀(CSV) 파일이 다운로드되었습니다!', '📥');
-        }
-
-        // XSS 방지를 위한 HTML 이스케이프
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-    </script>
+        document.getElementById("formSection").style.display = "none";
+        document.getElementById("resultCard").style.display = "block";
+        window.scrollTo(0, 0);
+      } catch (err) {
+        alert("전송 중 오류가 발생했습니다. 인터넷 연결을 확인 후 다시 눌러주세요.");
+        btn.disabled = false;
+        btn.textContent = "다짐서 제출하기";
+      }
+    });
+  </script>
 </body>
 </html>
